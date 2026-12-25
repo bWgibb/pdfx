@@ -1,0 +1,57 @@
+name: pdfx
+options:
+  deploymentTarget:
+    macOS: '14.0'
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    MACOSX_DEPLOYMENT_TARGET: '14.0'
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: '1.0.0'
+    CURRENT_PROJECT_VERSION: '11'
+  configs:
+    Release:
+      ONLY_ACTIVE_ARCH: NO
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+      SWIFT_COMPILATION_MODE: wholemodule
+targets:
+  PDFCustomCore:
+    type: library.static
+    platform: macOS
+    sources: [Sources/PDFCustomCore]
+    settings:
+      base:
+        SKIP_INSTALL: YES
+        DEFINES_MODULE: YES
+        PRODUCT_MODULE_NAME: PDFCustomCore
+  pdfx:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/PDFCustomApp
+      - Store/Assets.xcassets
+      - path: Store/Resources
+        buildPhase: resources
+    dependencies:
+      - target: PDFCustomCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bwgibb.pdfx
+        PRODUCT_MODULE_NAME: PDFCustomApp
+        INFOPLIST_FILE: Store/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Store/pdfx.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  pdfx:
+    build:
+      targets:
+        pdfx: all
+    archive:
+      config: Release
