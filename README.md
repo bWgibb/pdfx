@@ -38,6 +38,7 @@ If redactions or whiteouts are marked but not applied, the printed pages are the
 | ⌘W | Close current tab or the active side of a split. After the last PDF, the window stays open and empty |
 | ⇧⌘] / ⇧⌘[ | Next / previous tab |
 | J / K, ⌘↓ / ⌘↑ | Next / previous page |
+| → / ← | Next / previous page in Single Page view; scroll sideways in Continuous Scrolling |
 | G or ⌥⌘G, then Return | Jump to a page |
 | ⌘F or /, then Return | Find text |
 | ⌘G / ⇧⌘G | Next / previous match |

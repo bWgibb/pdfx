@@ -122,6 +122,8 @@ final class PDFDocumentController: NSObject, ObservableObject {
         willSet { noteSavedMarks(on: newValue?.page) }
     }
     @Published var annotationStyle = AnnotationStyle()
+    /// The active viewer scrolls through pages instead of turning them.
+    @Published private(set) var isContinuous = false
     @Published var currentPageIndex = 0 {
         didSet { if currentPageIndex != oldValue { owner?.noteSession() } }
     }
@@ -393,6 +395,7 @@ final class PDFDocumentController: NSObject, ObservableObject {
         view.pageTurn.clear()
         view.clearFadeStrokes()
         view.displayMode = enabled ? .singlePageContinuous : .singlePage
+        noteDisplayMode()
         view.jump(to: page)
         switch fitMode {
         case .width: fitWidth()
@@ -619,7 +622,14 @@ final class PDFDocumentController: NSObject, ObservableObject {
         for view in liveViews { view.updateSearchOverlay() }
     }
 
+    private func noteDisplayMode() {
+        guard slot == focusedSlot, let mode = pdfView?.displayMode else { return }
+        let continuous = mode == .singlePageContinuous || mode == .twoUpContinuous
+        if continuous != isContinuous { isContinuous = continuous }
+    }
+
     func refreshCurrentPageIndex() {
+        noteDisplayMode()
         guard let document, let page = pdfView?.currentPage else {
             if slot == focusedSlot { currentPageIndex = 0 }
             return

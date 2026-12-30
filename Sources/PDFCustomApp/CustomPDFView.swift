@@ -710,6 +710,14 @@ final class CustomPDFView: PDFView {
     private func handleShortcut(_ event: NSEvent, controller: PDFDocumentController) -> Bool {
         let key = event.charactersIgnoringModifiers ?? ""
         let modifiers = ShortcutModifier.from(event.modifierFlags)
+        // Continuous view keeps PDFKit's own sideways scrolling on these keys.
+        if modifiers.isEmpty, displayMode == .singlePage || displayMode == .twoUp {
+            switch event.specialKey {
+            case .rightArrow?: controller.goToNextPage(); return true
+            case .leftArrow?: controller.goToPreviousPage(); return true
+            default: break
+            }
+        }
         if modifiers.isEmpty {
             if let mode = ToolMode.allCases.first(where: { $0.key == key.lowercased() }) {
                 controller.setToolMode(mode)

@@ -56,7 +56,7 @@ import PDFCustomCore
     }
 
     static func key(_ value: String, _ flags: NSEvent.ModifierFlags = [], up: Bool = false, window: NSWindow) {
-        let codes: [String: UInt16] = ["b":11,"o":31,"j":38,"k":40,"g":5,"f":3,"s":1,"z":6," ":49,"\r":36,"\u{1b}":53,"\u{7f}":51,"p":35,"[":33,"]":30]
+        let codes: [String: UInt16] = ["b":11,"o":31,"j":38,"k":40,"g":5,"f":3,"s":1,"z":6," ":49,"\r":36,"\u{f702}":123,"\u{f703}":124,"\u{1b}":53,"\u{7f}":51,"p":35,"[":33,"]":30]
         let event = NSEvent.keyEvent(with: up ? .keyUp : .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: codes[value.lowercased()] ?? 0)!
         if flags.contains(.command), let menu = NSApp.mainMenu {
             let handled = menu.performKeyEquivalent(with: event)
@@ -359,6 +359,32 @@ import PDFCustomCore
         key("k", window: window)
         await pause()
         check(c.currentPageIndex == 0, "K returns")
+        let left = "\u{f702}", right = "\u{f703}"
+        let arrows: NSEvent.ModifierFlags = [.function, .numericPad]
+        key(right, arrows, window: window)
+        await pause()
+        check(c.currentPageIndex == 1, "right arrow advances page")
+        key(left, arrows, window: window)
+        await pause()
+        check(c.currentPageIndex == 0, "left arrow returns")
+        c.scale(by: 3)
+        await pause()
+        key(right, arrows, window: window)
+        await pause()
+        check(c.currentPageIndex == 1, "right arrow turns a zoomed page")
+        key(left, arrows, window: window)
+        await pause()
+        check(c.currentPageIndex == 0, "left arrow turns a zoomed page back")
+        c.fitPage()
+        c.setContinuous(true)
+        await pause()
+        check(c.isContinuous, "toolbar shows up and down in continuous view")
+        key(right, arrows, window: window)
+        await pause()
+        check(c.currentPageIndex == 0, "right arrow leaves the page in continuous view")
+        c.setContinuous(false)
+        await pause()
+        check(!c.isContinuous, "toolbar shows left and right in single-page view")
         key("f", .command, window: window)
         await pause()
         check(window.firstResponder is NSTextView, "Command-F focuses search")

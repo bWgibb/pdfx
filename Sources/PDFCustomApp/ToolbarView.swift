@@ -28,9 +28,10 @@ struct ToolbarView: View {
             Button {
                 controller.goToPreviousPage()
             } label: {
-                Image(systemName: "chevron.up")
+                Image(systemName: controller.isContinuous ? "chevron.up" : "chevron.left")
+                    .frame(width: 12, height: 12)
             }
-            .help("Previous page (K)")
+            .help(controller.isContinuous ? "Previous page (K)" : "Previous page (← or K)")
 
             HStack(spacing: 4) {
                 TextField("Page", text: $pageText)
@@ -69,9 +70,10 @@ struct ToolbarView: View {
             Button {
                 controller.goToNextPage()
             } label: {
-                Image(systemName: "chevron.down")
+                Image(systemName: controller.isContinuous ? "chevron.down" : "chevron.right")
+                    .frame(width: 12, height: 12)
             }
-            .help("Next page (J)")
+            .help(controller.isContinuous ? "Next page (J)" : "Next page (→ or J)")
 
             Divider()
                 .frame(height: 22)
